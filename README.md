@@ -34,8 +34,28 @@ Mackerelのオーガニゼーションを用意します。プランはTrial/Fre
 
 オーガニゼーションのAPIキー（Write権限あり）を`env.txt`の`MACKEREL_APIKEY=`の後に記述し、保存します。
 
+初回のみ、MySQLのパスワードを生成し、`.env`ファイルの`MYSQL_ROOT_PASSWORD=`に記述してください（以下ではパスワード生成にOpenSSLを使っています）。
+
+```sh
+(
+  set -e
+  umask 077
+  set -C
+  root_password=$(openssl rand -hex 32)
+  app_password=$(openssl rand -hex 32)
+  monitor_password=$(openssl rand -hex 32)
+  printf 'MYSQL_ROOT_PASSWORD=%s\nMYSQL_APP_PASSWORD=%s\nMYSQL_MONITOR_PASSWORD=%s\n' \
+    "$root_password" "$app_password" "$monitor_password" > .env
+)
+```
+
+`.env`はGit管理されません。再生成せずに保管してください。監視用パスワードには小文字の16進数のみ使用できます。MySQLの既存データには初期化時のパスワードが残るため、変更時はDBの再作成またはMySQL側のパスワード変更も必要です。
+
 > [!NOTE]
 > `env.txt`の`USE_SERVICE_VERSION_AS_ENVIRONMENT_NAME`はバージョン文字列を`deployment.environment.name`に入れる（`true`）か、`service.version`に入れる（`false`）かを設定します。
+
+> [!WARNING]
+> このアプリケーションはデモ用です。Railsの開発環境を使用し、意図的にエラーを発生させます。エラーの詳細はHTTPレスポンスではなくログに記録されます。公開ネットワークや機密データを扱う環境では使用しないでください。
 
 ## 実行
 

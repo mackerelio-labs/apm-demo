@@ -45,8 +45,7 @@ class ProductsController < ApplicationController
       if response.is_a?(Net::HTTPSuccess)
         JSON.parse(response.body, symbolize_names: true)
       else
-        parsed = JSON.parse(response.body) rescue {}
-        raise "Product info API error (#{response.code}): #{parsed['error'] || response.body}"
+        raise "Product info API error (#{response.code})"
       end
     end
 

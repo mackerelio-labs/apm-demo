@@ -5,8 +5,8 @@ receivers:
         endpoint: 0.0.0.0:4319
   mysql:
     endpoint: db:3306
-    username: root
-    password: mysql
+    username: monitor
+    password: ${env:MYSQL_MONITOR_PASSWORD}
     tls:
       insecure: true
     collection_interval: 30s

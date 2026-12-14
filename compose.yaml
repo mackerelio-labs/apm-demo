@@ -35,8 +35,8 @@ services:
     networks:
       - apm-demo
     environment:
-      DATABASE_USERNAME: root
-      DATABASE_PASSWORD: mysql
+      DATABASE_USERNAME: app
+      DATABASE_PASSWORD: ${MYSQL_APP_PASSWORD:?Set MYSQL_APP_PASSWORD in .env}
       DATABASE_HOST: db
     command: "/bin/true"
 
@@ -46,8 +46,8 @@ services:
     ports:
       - "127.0.0.1:3000:3000"
     environment:
-      DATABASE_USERNAME: root
-      DATABASE_PASSWORD: mysql
+      DATABASE_USERNAME: app
+      DATABASE_PASSWORD: ${MYSQL_APP_PASSWORD:?Set MYSQL_APP_PASSWORD in .env}
       DATABASE_HOST: db
       OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector:4319"
       OTEL_SERVICE_NAME: "otel-sample-app"
@@ -62,8 +62,8 @@ services:
     ports:
       - "127.0.0.1:3001:3000"
     environment:
-      DATABASE_USERNAME: root
-      DATABASE_PASSWORD: mysql
+      DATABASE_USERNAME: app
+      DATABASE_PASSWORD: ${MYSQL_APP_PASSWORD:?Set MYSQL_APP_PASSWORD in .env}
       DATABASE_HOST: db
       OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector:4319"
       OTEL_SERVICE_NAME: "otel-sample-app"
@@ -83,8 +83,8 @@ services:
       - product-info-api
       - fluentd
     environment:
-      DATABASE_USERNAME: root
-      DATABASE_PASSWORD: mysql
+      DATABASE_USERNAME: app
+      DATABASE_PASSWORD: ${MYSQL_APP_PASSWORD:?Set MYSQL_APP_PASSWORD in .env}
       DATABASE_HOST: db
       OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector:4319"
       OTEL_SERVICE_NAME: "otel-sample-app"
@@ -106,8 +106,8 @@ services:
     ports:
       - "127.0.0.1:3003:3000"
     environment:
-      DATABASE_USERNAME: root
-      DATABASE_PASSWORD: mysql
+      DATABASE_USERNAME: app
+      DATABASE_PASSWORD: ${MYSQL_APP_PASSWORD:?Set MYSQL_APP_PASSWORD in .env}
       DATABASE_HOST: db
       OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector:4319"
       OTEL_SERVICE_NAME: "otel-sample-app"
@@ -144,7 +144,14 @@ services:
     container_name: sample-db
     image: public.ecr.aws/docker/library/mysql:latest
     environment:
-      MYSQL_ROOT_PASSWORD: mysql
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_ROOT_HOST: localhost
+      MYSQL_DATABASE: sample_development
+      MYSQL_USER: app
+      MYSQL_PASSWORD: ${MYSQL_APP_PASSWORD:?Set MYSQL_APP_PASSWORD in .env}
+      MYSQL_MONITOR_PASSWORD: ${MYSQL_MONITOR_PASSWORD:?Set MYSQL_MONITOR_PASSWORD in .env}
+    volumes:
+      - ./mysql/init-users.sh:/docker-entrypoint-initdb.d/init-users.sh:ro
     networks:
       - apm-demo
     logging:
@@ -167,7 +174,8 @@ services:
     env_file:
       - env.txt
     environment:
-      - OTELCOL_MACKEREL_HOST=otel-collector
+      OTELCOL_MACKEREL_HOST: otel-collector
+      MYSQL_MONITOR_PASSWORD: ${MYSQL_MONITOR_PASSWORD:?Set MYSQL_MONITOR_PASSWORD in .env}
     networks:
       - apm-demo
     logging:

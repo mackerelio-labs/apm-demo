@@ -8,6 +8,7 @@
 /sample-app/.bundle
 
 # Ignore all environment files.
+/.env
 /sample-app/.env*
 
 # Ignore all logfiles and tempfiles.
