@@ -1,4 +1,6 @@
 #!/bin/bash
+set -e
+
 if [ "$(uname)" = "Linux" ]; then
   mem_total=$(awk '/MemTotal/ {print $2}' /proc/meminfo)
   # 2GB（= 2 * 1024 * 1024 KB）以下ならPlaywrightをdisable
@@ -23,7 +25,13 @@ if [ "$1" = "clean" ]; then
 fi
 
 docker compose up db -d
-until docker exec sample-db mysqladmin ping -h 127.0.0.1 -u root -pmysql --silent; do
+attempts=0
+until docker compose exec -T db sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql --get-server-public-key --protocol=tcp -h 127.0.0.1 -u "$MYSQL_USER" "$MYSQL_DATABASE" -e "SELECT 1" >/dev/null' 2>/dev/null; do
+  attempts=$((attempts + 1))
+  if [ "$attempts" -ge 60 ]; then
+    echo "MySQL did not become ready; check docker compose logs db and the database credentials." >&2
+    exit 1
+  fi
   echo "Waiting for MySQL..."
   sleep 2
 done
